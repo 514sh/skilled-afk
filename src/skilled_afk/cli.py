@@ -27,6 +27,7 @@ import typer
 
 from skilled_afk import JSONDict
 from skilled_afk.config import AppConfig, get_backend, load_config
+from skilled_afk.device import detect as detect_device
 from skilled_afk.feedback.writer import (
     FeedbackError,
     LocalJSONLWriter,
@@ -34,6 +35,7 @@ from skilled_afk.feedback.writer import (
     parse_request_id,
     validate_row,
 )
+from skilled_afk.inference import pick_quantization
 from skilled_afk.models.backend import SYSTEM_PROMPT, ModelBackend
 from skilled_afk.n8n import N8NClient, N8NError
 from skilled_afk.paths import feedback_file
@@ -295,14 +297,16 @@ def feedback(
 @app.command(name="device-info")
 def device_info() -> None:
     """Print detected device class + chosen backend + quantization as JSON."""
-    # v0 ships only MockBackend; FR-7 will add real device detection +
-    # backend selection. The stub is good enough to make `device-info`
-    # listable in `skilled-afk --help` and produce a parseable JSON blob.
     config = _load_or_die()
+    device = detect_device()
+    # If the user didn't pin a quantization, apply the FR-7 heuristic.
+    quant = config.model.quantization or pick_quantization(
+        device_class=device.device_class, vram_gb=device.vram_gb
+    )
     info = {
-        "device_class": _detect_device_class(),
+        "device_class": device.device_class,
         "backend": config.inference.backend,
-        "quantization": config.model.quantization,
+        "quantization": quant,
         "repo_id": config.model.repo_id,
         "revision": config.model.revision,
     }
@@ -315,15 +319,6 @@ def device_info() -> None:
 def _print_json(payload: dict[str, Any]) -> None:
     """Write `payload` as a single JSON line to stdout. No trailing newline juggling."""
     sys.stdout.write(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
-
-
-def _detect_device_class() -> str:
-    """Best-effort device class detection for the `device-info` stub.
-
-    v0 always returns "cpu" — MockBackend doesn't need real hardware info.
-    FR-7 will replace this with actual detection (cuda/rocm/metal probes).
-    """
-    return "cpu"
 
 
 # ---------- Entry point ----------
