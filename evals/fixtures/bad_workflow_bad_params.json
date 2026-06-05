@@ -1,0 +1,14 @@
+{
+  "name": "Workflow with malformed parameters",
+  "nodes": [
+    {
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0],
+      "parameters": "this should be an object, not a string"
+    }
+  ],
+  "connections": {},
+  "settings": {}
+}

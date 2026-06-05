@@ -1,0 +1,17 @@
+{
+  "n8n": {
+    "base_url": "http://localhost:5678/api/v1",
+    "api_key": "your-n8n-api-key-here"
+  },
+  "model": {
+    "repo_id": "skilled-afk/qwen2.5-coder-1.5b-gguf",
+    "revision": "main",
+    "quantization": "Q4_K_M"
+  },
+  "inference": {
+    "backend": "mock"
+  },
+  "feedback": {
+    "writer": "local"
+  }
+}

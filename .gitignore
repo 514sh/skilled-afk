@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Project artifacts
+feedback.jsonl
+.tmp/
+
+# Orchestrator state (internal, not part of the project)
+.orchestrator-checkpoint.json
+.orchestrator.lock
+.orchestrator-checkpoint.json.tmp
