@@ -76,12 +76,20 @@ def test_error_output_is_structured_json(cli_runner, sample_config_path, monkeyp
 
 def test_no_unexpected_subcommands(cli_runner, sample_config_path):
     """The CLI should not have additional subcommands beyond the spec."""
+    import re
     from skilled_afk.cli import app
     result = cli_runner.invoke(app, ["--help"])
     assert result.exit_code == 0
-    # Count commands listed
-    listed = {line.strip().split()[0] for line in result.stdout.splitlines() if line.strip()}
-    # Should be a subset of expected + maybe some built-in typer stuff
-    unexpected = listed - EXPECTED_SUBCOMMANDS - {"--help", "-h", "Usage:", "Commands:"}
-    # Allow empty set
+    # Extract command names from typer's --help output. A command line is
+    # indented, starts with a lowercase word (letters/digits/hyphens), and
+    # is followed by a description. This filters out section headers
+    # (`Usage:`, `Options:`, `Commands:`), the app description line, and
+    # option flags (`--help`, `--install-completion`).
+    cmd_re = re.compile(r"^\s+([a-z][a-z0-9-]*)\s+\S")
+    listed = {
+        m.group(1)
+        for line in result.stdout.splitlines()
+        if (m := cmd_re.match(line))
+    }
+    unexpected = listed - EXPECTED_SUBCOMMANDS
     assert not unexpected, f"unexpected subcommands: {unexpected}"

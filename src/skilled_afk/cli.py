@@ -49,6 +49,11 @@ app = typer.Typer(
     help="Convert natural-language prompts into n8n workflow JSON.",
     no_args_is_help=True,
     add_completion=False,
+    # Disable rich so `--help` output is plain text. Rich's box-drawing
+    # characters confuse naive test parsers and add no value in a CLI
+    # whose primary consumers are humans + JSON tools.
+    rich_markup_mode=None,
+    pretty_exceptions_enable=False,
 )
 
 

@@ -7,7 +7,7 @@ Wrap a fine-tuned small LLM (qwen2.5-coder-1.5B) to convert natural-language pro
 
 <!-- id: SKELETON-ROOT -->
 ## Walking Skeleton — end-to-end with mock model <!-- parent_id: null -->
-- **status**: in_progress
+- **status**: done
 - **why**: Wrap a fine-tuned small LLM to convert natural-language prompts into valid n8n workflow JSON, deploy to a self-hosted n8n instance, and collect feedback rows for the next fine-tune round. The Walking Skeleton exercises every layer of the stack (CLI → mock model → validator → JSONL writer) with the smallest possible feature surface. Without it, no other FR can be verified end-to-end. The harness is the bridge between the fine-tune work and a useful daily tool.
 - **created**: 2026-06-06
 - **spec**:

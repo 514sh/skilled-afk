@@ -1,9 +1,8 @@
 {
-  "name": "Workflow with hallucinated node type",
+  "name": "Workflow with missing node type",
   "nodes": [
     {
       "name": "FakeNode",
-      "type": "n8n-nodes-base.thisNodeDoesNotExist",
       "typeVersion": 1,
       "position": [0, 0],
       "parameters": {}

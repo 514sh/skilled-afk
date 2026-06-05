@@ -112,18 +112,24 @@ class LlamaCppBackend:
     v0 ships only `MockBackend`. This class exists so config can request
     `"backend": "llama-cpp"` without an ImportError, and so unit tests
     for FR-3 (config-driven backend selection) can verify the dispatch
-    path. Instantiating it raises — the real implementation will lazy-load
-    GGUF weights and run inference.
+    path. `__init__` succeeds (it just stores the repo_id/revision); the
+    `generate` method raises because the real GGUF loader is a v0.1 feature.
     """
 
     def __init__(self, repo_id: str, revision: str = "main") -> None:
         self.repo_id = repo_id
         self.revision = revision
-        raise NotImplementedError(
-            "LlamaCppBackend is a stub in v0; v0.1 will load GGUF and run llama-cpp-python. "
-            "Use MockBackend for now (set `inference.backend: mock` in config)."
-        )
 
     def generate(self, prompt: str, system_prompt: str) -> WorkflowJSON:
-        """Defined for the protocol; never reached because __init__ raises."""
-        raise NotImplementedError("LlamaCppBackend.generate is not implemented in v0")
+        """Raise because the real model is a v0.1 feature.
+
+        v0.1 will lazy-load GGUF weights from Hugging Face and run
+        `llama-cpp-python`. For now, set `inference.backend: mock` in
+        config to use `MockBackend`.
+        """
+        del prompt, system_prompt
+        raise NotImplementedError(
+            "LlamaCppBackend.generate is not implemented in v0; "
+            "v0.1 will load GGUF and run llama-cpp-python. "
+            "Use MockBackend for now (set `inference.backend: mock` in config)."
+        )
